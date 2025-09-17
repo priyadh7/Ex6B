@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GST Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Main page with button */
+        .main-page {
+            text-align: center;
+        }
+
+        .open-calculator-btn {
+            background: #007BFF;
+            color: white;
+            font-size: 18px;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .open-calculator-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+        }
+
+        /* Popup Overlay */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        /* Calculator Container - White card with shadow as per prompt2.json */
+        .calculator-card {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        /* Close button */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            background: #f44336;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            background: #d32f2f;
+            transform: rotate(90deg);
+        }
+
+        /* Title - Blue color as per prompt2.json */
+        h1 {
+            color: #007BFF;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #007BFF;
+        }
+
+        /* Results Section - Three columns as per prompt2.json */
+        .results-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .result-box {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .result-box h3 {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-box p {
+            color: #333;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .result-box p::before {
+            content: '₹ ';
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* Reset Button - Blue as per prompt2.json */
+        #resetBtn {
+            width: 100%;
+            padding: 14px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        #resetBtn:hover {
+            background: #0056b3;
+        }
+
+        #resetBtn:active {
+            transform: scale(0.98);
+        }
+
+        /* Calculate Button */
+        #calculateBtn {
+            width: 100%;
+            padding: 14px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-bottom: 10px;
+        }
+
+        #calculateBtn:hover {
+            background: #218838;
+        }
+
+        #calculateBtn:active {
+            transform: scale(0.98);
+        }
+
+        /* Animation */
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .calculator-card {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .results-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .result-box p {
+                font-size: 20px;
+            }
+
+            .open-calculator-btn {
+                font-size: 16px;
+                padding: 12px 30px;
+            }
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <!-- Main Page -->
+    <div class="main-page">
+        <button class="open-calculator-btn" onclick="openGSTPopup()">
+            Open GST Calculator
+        </button>
+    </div>
+
+    <!-- Popup Overlay -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="calculator-card">
+            <!-- Close Button -->
+            <button class="close-btn" onclick="closeGSTPopup()">×</button>
+
+            <!-- Title as per prompt2.json -->
+            <h1>GST Calculator</h1>
+
+            <!-- Input Section as per prompt2.json -->
+            <div class="input-section">
+                <!-- Amount Input Field -->
+                <div class="input-group">
+                    <label for="amount">Amount</label>
+                    <input type="number"
+                           id="amount"
+                           placeholder="Enter amount"
+                           step="0.01">
+                </div>
+
+                <!-- GST % Dropdown with specified options -->
+                <div class="input-group">
+                    <label for="gstRate">GST %</label>
+                    <select id="gstRate">
+                        <option value="">Select GST Rate</option>
+                        <option value="3">3%</option>
+                        <option value="5">5%</option>
+                        <option value="12">12%</option>
+                        <option value="18">18%</option>
+                        <option value="28">28%</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Results Section - Three columns as specified -->
+            <div class="results-section" id="results">
+                <!-- Actual Amount -->
+                <div class="result-box">
+                    <h3>Actual Amount</h3>
+                    <p id="actualAmount">0.00</p>
+                </div>
+
+                <!-- GST -->
+                <div class="result-box">
+                    <h3>GST</h3>
+                    <p id="gstAmount">0.00</p>
+                </div>
+
+                <!-- Total -->
+                <div class="result-box">
+                    <h3>Total</h3>
+                    <p id="totalAmount">0.00</p>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <button id="calculateBtn">Calculate GST</button>
+            <!-- Reset Button - Blue as specified -->
+            <button id="resetBtn">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Calculate GST function as per prompt2.json formula
+            function calculateGST() {
+                const amount = parseFloat($('#amount').val());
+                const gstRate = parseFloat($('#gstRate').val());
+
+                // Validation
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Please enter a valid amount');
+                    $('#amount').focus();
+                    return;
+                }
+
+                if (isNaN(gstRate) || gstRate <= 0) {
+                    alert('Please select a GST rate');
+                    $('#gstRate').focus();
+                    return;
+                }
+
+                // Calculate as per prompt2.json formula
+                // gst_amount = (amount * gst_percentage) / 100
+                const gstAmount = (amount * gstRate) / 100;
+
+                // total = amount + gst_amount
+                const totalAmount = amount + gstAmount;
+
+                // actual_amount = original input amount
+                const actualAmount = amount;
+
+                // Display results formatted with .00
+                $('#actualAmount').text(actualAmount.toFixed(2));
+                $('#gstAmount').text(gstAmount.toFixed(2));
+                $('#totalAmount').text(totalAmount.toFixed(2));
+            }
+
+            // Reset function as per prompt2.json - clear all fields and results
+            function resetCalculator() {
+                $('#amount').val('');
+                $('#gstRate').val('');
+                $('#actualAmount').text('0.00');
+                $('#gstAmount').text('0.00');
+                $('#totalAmount').text('0.00');
+            }
+
+            // Auto-calculate on input change
+            $('#amount').on('input', function() {
+                if ($('#gstRate').val()) {
+                    const amount = parseFloat($(this).val());
+                    const gstRate = parseFloat($('#gstRate').val());
+
+                    if (!isNaN(amount) && amount > 0 && !isNaN(gstRate) && gstRate > 0) {
+                        const gstAmount = (amount * gstRate) / 100;
+                        const totalAmount = amount + gstAmount;
+
+                        $('#actualAmount').text(amount.toFixed(2));
+                        $('#gstAmount').text(gstAmount.toFixed(2));
+                        $('#totalAmount').text(totalAmount.toFixed(2));
+                    }
+                }
+            });
+
+            // Auto-calculate on GST rate change
+            $('#gstRate').on('change', function() {
+                if ($('#amount').val()) {
+                    const amount = parseFloat($('#amount').val());
+                    const gstRate = parseFloat($(this).val());
+
+                    if (!isNaN(amount) && amount > 0 && !isNaN(gstRate) && gstRate > 0) {
+                        const gstAmount = (amount * gstRate) / 100;
+                        const totalAmount = amount + gstAmount;
+
+                        $('#actualAmount').text(amount.toFixed(2));
+                        $('#gstAmount').text(gstAmount.toFixed(2));
+                        $('#totalAmount').text(totalAmount.toFixed(2));
+                    }
+                }
+            });
+
+            // Calculate button click
+            $('#calculateBtn').click(function() {
+                calculateGST();
+            });
+
+            // Reset button click
+            $('#resetBtn').click(function() {
+                resetCalculator();
+            });
+
+            // Enter key to calculate
+            $('#amount').on('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateGST();
+                }
+            });
+
+            // Allow only numbers and decimal
+            $('#amount').on('keypress', function(e) {
+                const charCode = e.which;
+                if (charCode !== 46 && charCode > 31 && (charCode < 48 || charCode > 57)) {
+                    e.preventDefault();
+                }
+
+                // Allow only one decimal point
+                if (charCode === 46 && $(this).val().indexOf('.') !== -1) {
+                    e.preventDefault();
+                }
+            });
+
+            // Global reset function
+            window.resetCalculator = resetCalculator;
+        });
+
+        // Popup Functions
+        function openGSTPopup() {
+            document.getElementById('popupOverlay').classList.add('active');
+            // Reset calculator when opening
+            if (typeof resetCalculator === 'function') {
+                resetCalculator();
+            }
+        }
+
+        function closeGSTPopup() {
+            document.getElementById('popupOverlay').classList.remove('active');
+        }
+
+        // Close popup when clicking outside
+        document.getElementById('popupOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeGSTPopup();
+            }
+        });
+
+        // Handle Escape key to close popup
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeGSTPopup();
+            }
+        });
+    </script>
+</body>
+</html>
